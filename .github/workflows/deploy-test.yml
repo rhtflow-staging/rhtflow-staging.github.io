@@ -1,4 +1,4 @@
-name: RHTFLOW TEST Pages
+name: RHTFLOW isolated TEST Pages
 on:
   push:
     branches: [main]
@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: github.repository == 'rhtflow-staging/rhtflow-staging.github.io'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +33,7 @@ jobs:
         working-directory: source
         run: |
           node cloud/build-staging.mjs
+          node ../scripts/isolate-origin.mjs cloud/staging-preview
           node -e 'const fs=require("fs");const s=fs.readFileSync("cloud/staging-preview/config.js","utf8");if(!s.includes("cpycfxolqpidfjbhhsmr")||s.includes("ilmwoapvcluoravpsrjv")||s.includes("hgdexyvtgfffcasfpjyu")||!s.includes("sb_publishable_"))throw Error("Wrong database");'
           for f in cloud/staging-preview/*.js; do node --check "$f"; done
           touch cloud/staging-preview/.nojekyll
@@ -68,6 +70,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy TEST only
+      - name: Deploy TEST only to rhtflow-staging.github.io
         id: deployment
         uses: actions/deploy-pages@v4
