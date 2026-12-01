@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: trummcardsgit/firmenplaner-updates
-          ref: 16ebb4088f76a8ab59f5322b70a6562ced53b2dd
+          ref: 98a2a6c86e945ace8e1ab867e2a1a17cc01678d3
           path: source
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -40,6 +40,7 @@ jobs:
         run: |
           npm install --prefix cloud --no-save --no-package-lock --no-audit --no-fund jsdom@26.1.0
           node cloud/tests/company-search-smoke.mjs
+          node cloud/tests/tickets-smoke.mjs
       - name: Validate and isolate service worker
         run: |
           node scripts/verify-build.mjs
